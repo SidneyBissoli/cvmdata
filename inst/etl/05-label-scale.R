@@ -237,6 +237,21 @@ scale_main <- function(group, dataset, all, year, dry_run) {
     return(invisible(NULL))
   }
 
+  # The sidecar goes up after every year that uploaded an asset (it must
+  # describe what the release holds) and once at the end for the years
+  # whose labels came out unchanged, which upload nothing (2026-12-03:
+  # relabelling 16 years of dfp re-uploaded every history asset and the
+  # sidecar after each year, and spent the hourly quota).
+  sidecar_dirty <- FALSE
+  hash_path <- file.path(out_dir, "__source_hash.json")
+  write_sidecar <- function() {
+    jsonlite::write_json(
+      source_hash,
+      hash_path,
+      auto_unbox = TRUE,
+      pretty = TRUE
+    )
+  }
   for (y in years) {
     res <- scale_label_year(
       tag,
@@ -252,37 +267,66 @@ scale_main <- function(group, dataset, all, year, dry_run) {
       y,
       scale_tally(res$verdicts)
     ))
+    hashes <- vapply(res$files, mirror_hash_parquet, character(1))
+    moved <- scale_moved_assets(source_hash$history, hashes)
     staged <- character()
-    for (rel in names(res$files)) {
-      h <- mirror_hash_parquet(res$files[[rel]])
-      source_hash$history[[rel]] <- h
-      source_hash$scale_labeled[[rel]] <- h
+    for (rel in names(hashes)) {
+      source_hash$history[[rel]] <- hashes[[rel]]
+      source_hash$scale_labeled[[rel]] <- hashes[[rel]]
+    }
+    for (rel in moved) {
       stage <- file.path(out_dir, asset_name_of(rel))
       file.copy(res$files[[rel]], stage, overwrite = TRUE)
       staged <- c(staged, stage)
     }
     source_hash$scale_rule <- scale_rule
-    hash_path <- file.path(out_dir, "__source_hash.json")
-    jsonlite::write_json(
-      source_hash,
-      hash_path,
-      auto_unbox = TRUE,
-      pretty = TRUE
-    )
-    if (dry_run) {
-      message(sprintf(
-        "  dry run: %d asset(s) written under %s; nothing uploaded",
-        length(staged),
-        out_dir
-      ))
-      next
-    }
-    for (p in c(staged, hash_path)) {
-      message("  uploading ", basename(p))
-      upload_release_asset(tag, p)
+    sidecar_dirty <- TRUE
+    message(sprintf(
+      "  %d of %d history asset(s) of %d changed",
+      length(moved),
+      length(hashes),
+      y
+    ))
+    if (length(staged)) {
+      write_sidecar()
+      scale_push(tag, c(staged, hash_path), dry_run)
+      sidecar_dirty <- FALSE
     }
   }
+  if (sidecar_dirty) {
+    write_sidecar()
+    scale_push(tag, hash_path, dry_run)
+  }
   invisible(NULL)
+}
+
+# Uploads the staged files to the release, or under `--dry-run` only
+# says they stay local.
+scale_push <- function(tag, paths, dry_run) {
+  if (dry_run) {
+    message(sprintf(
+      "  dry run: %d file(s) written locally; nothing uploaded",
+      length(paths)
+    ))
+    return(invisible(FALSE))
+  }
+  for (p in paths) {
+    message("  uploading ", basename(p))
+    upload_release_asset(tag, p)
+  }
+  invisible(TRUE)
+}
+
+# The history assets whose content the labelling changed: their content
+# hash differs from the one the sidecar records (or there is none). The
+# others are left on the release as they are.
+scale_moved_assets <- function(recorded, hashes) {
+  Filter(
+    function(rel) {
+      !identical(as.character(recorded[[rel]] %||% NA), hashes[[rel]])
+    },
+    names(hashes)
+  )
 }
 
 scale_parse_args <- function(args) {

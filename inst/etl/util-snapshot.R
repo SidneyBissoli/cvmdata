@@ -63,8 +63,9 @@ snapshot_dates <- function(prev, date) {
   sort(unique(c(prior, format(date, "%Y-%m-%d"))))
 }
 
-# {partition: list(sha256, size)} of the parquet files as uploaded to
-# `-latest`, which is rewritten whole on every run.
+# {partition: list(sha256, size)} of the local parquet files, the bytes
+# a partition uploaded today carries (see latest_upload_plan() for the
+# ones kept on `-latest`).
 snapshot_file_digests <- function(parquets, dataset_dir) {
   rels <- substring(parquets, nchar(dataset_dir) + 2L)
   out <- lapply(parquets, function(p) {
@@ -75,6 +76,38 @@ snapshot_file_digests <- function(parquets, dataset_dir) {
   })
   names(out) <- gsub("\\", "/", rels, fixed = TRUE)
   out
+}
+
+# What a publish uploads to `-latest` (2026-12-03). Until then every run
+# re-uploaded every partition (312 in dfp), although a parquet whose
+# content did not change differs from the asset already there only in
+# its metadata; with the history and sidecar uploads of the same hour
+# that spent the workflow token's quota (util-gh.R). A partition is
+# kept, not uploaded, when its content is unchanged, the previous
+# `-latest` sidecar recorded its file digest, and the release still
+# serves exactly those bytes (`live`: sha256 by public asset name, from
+# one API call); anything else is uploaded, so a missing, replaced or
+# undescribed asset is always rewritten. Returns list(upload = the
+# partitions to upload, files = the `files` map of the new sidecar,
+# whose kept entries describe the bytes the release serves).
+latest_upload_plan <- function(local, prev, changed, live) {
+  files <- local
+  upload <- character()
+  for (rel in names(local)) {
+    kept <- prev$files[[rel]]
+    name <- gsub("=", ".", gsub("[/\\\\]", "__", rel), fixed = TRUE)
+    served <- if (name %in% names(live)) unname(live[[name]]) else NA
+    keep <- !(rel %in% changed) &&
+      !is.null(kept$sha256) &&
+      !is.na(served) &&
+      identical(as.character(served), as.character(kept$sha256))
+    if (keep) {
+      files[[rel]] <- kept
+    } else {
+      upload <- c(upload, rel)
+    }
+  }
+  list(upload = upload, files = files)
 }
 
 # {partition: list(sha256, size)} of the bytes a dated snapshot points to
