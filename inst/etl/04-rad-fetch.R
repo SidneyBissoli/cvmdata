@@ -96,6 +96,7 @@ for (sibling in c(
   "00-config.R",
   "util-hash.R",
   "util-history.R",
+  "util-gh.R",
   "util-release.R",
   "util-privacy.R",
   "util-rad.R"
@@ -104,6 +105,7 @@ for (sibling in c(
     "00-config.R" = "mirror_tag_latest",
     "util-hash.R" = "mirror_hash_parquet",
     "util-history.R" = "mirror_append_history",
+    "util-gh.R" = "gh_quota_aware",
     "util-release.R" = "upload_release_asset",
     "util-privacy.R" = "mirror_apply_privacy",
     "util-rad.R" = "rad_read_zip"

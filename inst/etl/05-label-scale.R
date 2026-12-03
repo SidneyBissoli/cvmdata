@@ -33,6 +33,7 @@ for (sibling in c(
   "00-config.R",
   "util-hash.R",
   "util-history.R",
+  "util-gh.R",
   "util-release.R",
   "util-scale.R"
 )) {
@@ -40,6 +41,7 @@ for (sibling in c(
     "00-config.R" = "mirror_tag_latest",
     "util-hash.R" = "mirror_hash_parquet",
     "util-history.R" = "mirror_partition_table",
+    "util-gh.R" = "gh_quota_aware",
     "util-release.R" = "upload_release_asset",
     "util-scale.R" = "scale_label_versions"
   )[[sibling]]
