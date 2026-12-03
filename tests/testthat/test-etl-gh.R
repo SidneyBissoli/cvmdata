@@ -95,3 +95,69 @@ test_that("gh_quota_aware gives up after its quota waits", {
   expect_identical(gh_quota_aware("x", quota_waits = 2L), 1L)
   expect_identical(tally$calls, 3L)
 })
+
+# 2026-12-02: the scale stage (05) and the RAD stage (04) loaded
+# util-release.R but not util-gh.R, so their uploads kept the 10/20/40 s
+# retries that cannot outlast the hourly quota; `--clobber` had deleted
+# bpa ind 2014's history when the quota refused the upload, and the asset
+# was lost from dfp-latest.
+load_etl_release <- function() {
+  for (script in c("util-gh.R", "util-release.R")) {
+    installed <- system.file("etl", script, package = "cvmdata")
+    path <- if (nzchar(installed)) {
+      installed
+    } else {
+      normalizePath(
+        test_path("..", "..", "inst", "etl", script),
+        winslash = "/"
+      )
+    }
+    sys.source(path, envir = parent.frame())
+  }
+}
+
+test_that("upload_release_asset goes through gh_quota_aware", {
+  skip_if_not_installed("httr2")
+  load_etl_release()
+  mirror_repo <- "owner/repo"
+  seen <- new.env()
+  gh_quota_aware <- function(args, ...) {
+    seen$args <- args
+    0L
+  }
+  expect_invisible(upload_release_asset("tag", "a.parquet"))
+  expect_true(all(c("release", "upload", "tag", "--clobber") %in% seen$args))
+})
+
+test_that("delete_release_asset goes through gh_quota_aware", {
+  skip_if_not_installed("httr2")
+  load_etl_release()
+  mirror_repo <- "owner/repo"
+  seen <- new.env()
+  gh_quota_aware <- function(args, ...) {
+    seen$args <- args
+    0L
+  }
+  expect_invisible(delete_release_asset("tag", "a.parquet"))
+  expect_true(all(c("release", "delete-asset", "tag") %in% seen$args))
+})
+
+test_that("every ETL script that loads util-release.R loads util-gh.R", {
+  dir <- system.file("etl", package = "cvmdata")
+  if (!nzchar(dir) || !file.exists(file.path(dir, "util-release.R"))) {
+    dir <- test_path("..", "..", "inst", "etl")
+  }
+  scripts <- list.files(dir, pattern = "\\.R$", full.names = TRUE)
+  for (script in scripts) {
+    text <- paste(readLines(script, warn = FALSE), collapse = "\n")
+    if (
+      grepl('"util-release.R"', text, fixed = TRUE) ||
+        grepl("util-release.R\")", text, fixed = TRUE)
+    ) {
+      expect_true(
+        grepl("util-gh.R", text, fixed = TRUE),
+        info = basename(script)
+      )
+    }
+  }
+})

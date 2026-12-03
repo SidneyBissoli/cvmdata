@@ -20,6 +20,7 @@ load_etl_rad <- function() {
     "00-config.R",
     "util-hash.R",
     "util-history.R",
+    "util-gh.R",
     "util-release.R",
     "util-privacy.R",
     "util-rad.R",

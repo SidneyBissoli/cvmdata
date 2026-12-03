@@ -37,6 +37,14 @@
   the fallback for a release without a readable index; there, an exhausted
   limit is reported as such, with the advice to set `GITHUB_PAT`.
 
+* The robots that label scale errors and collect earlier versions from
+  the RAD now wait for the GitHub API quota to reset before uploading
+  again, as the weekly mirror already did. On 2026-12-02 an upload
+  refused for quota left the DFP mirror without the history file of the
+  individual balance sheet (`bpa`) for 2014, which its index still
+  listed; the file was restored on 2026-12-03 from the 2026-11-15 edition
+  on Zenodo, whose rows had not changed since.
+
 # cvmdata 0.3.1 (2026-11-16)
 
 ## Bug fixes

@@ -12,6 +12,7 @@ load_etl_zenodo <- function() {
   withr::local_options(cvmdata.etl_testing = TRUE, .local_envir = env)
   scripts <- c(
     "00-config.R",
+    "util-gh.R",
     "util-release.R",
     "util-privacy.R",
     "util-zenodo.R",
