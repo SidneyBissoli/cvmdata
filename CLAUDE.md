@@ -798,12 +798,18 @@ de `-latest` sem `snapshot_files` PARA o publish e pede
 `inst/etl/repair-snapshot-digests.R` (reconstrói `files` de cada
 snapshot datado pelos bytes apontados). Snapshot NUNCA é apagado (os
 ponteiros dos seguintes dependem dele); `-latest` continua inteiro para
-o cliente antigo; os `__history` ficam só no `-latest`. Snapshot sobe
-ANTES do `-latest` (retry no mesmo dia cai na mesma tag com
-`--clobber`); criado com `--latest=false`. Sidecar sem `releases` força
-publish mesmo com hash igual (cria o primeiro snapshot). Cliente:
-`mirror_list_assets(release=)` monta o inventário pelo sidecar do
-snapshot ≤ data (`mirror_pick_snapshot()`, URL direta
+o cliente antigo, mas desde 2026-12-03 só RECEBE as partições que
+mudaram (`latest_upload_plan()`): a não mudada fica com os bytes que já
+estão lá e o `files` do sidecar mantém o digest anterior, conferido
+contra o digest que a API lista (asset ausente ou diferente sobe de
+novo). O estágio 05 também só sobe o `__history` cujo hash de conteúdo
+mudou. Motivo: reenviar as 312 partições do dfp a cada rodada esgotava a
+cota horária do token (02/12, asset perdido). Os `__history` ficam só no
+`-latest`. Snapshot sobe ANTES do `-latest` (retry no mesmo dia cai na
+mesma tag com `--clobber`); criado com `--latest=false`. Sidecar sem
+`releases` força publish mesmo com hash igual (cria o primeiro
+snapshot). Cliente: `mirror_list_assets(release=)` monta o inventário
+pelo sidecar do snapshot ≤ data (`mirror_pick_snapshot()`, URL direta
 `releases/download/<tag>/<asset>`, sem API) + histórico do `-latest`;
 `mirror_fetch_to_l3()` confere tamanho e sha256 de todo parquet (cache
 de outro snapshot é trocado; download divergente =
