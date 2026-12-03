@@ -1,7 +1,7 @@
 name: Refresh ETL image
 
 # Once a month, proposes a newer CRAN snapshot for the ETL image: a pull
-# request that moves P3M_DATE in .github/etl-image/Dockerfile to the day
+# request that moves P3M_DATE in etl-image/Dockerfile to the day
 # before the run. The base image is bumped by Dependabot (docker ecosystem,
 # .github/dependabot.yml); the gh CLI by hand, with its sha256.
 #
@@ -27,7 +27,7 @@ jobs:
     timeout-minutes: 10
     env:
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      FILE: .github/etl-image/Dockerfile
+      FILE: etl-image/Dockerfile
     steps:
       - uses: actions/checkout@v7
 

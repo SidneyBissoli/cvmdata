@@ -23,11 +23,16 @@ updates:
       - "dependencies"
       - "github-actions"
 
-  # The base image of the ETL robots (.github/etl-image/Dockerfile, pinned
+  # The base image of the ETL robots (etl-image/Dockerfile, pinned
   # by digest). The PR changes the image tag, and etl-image.yaml builds and
   # smoke-tests it before anything is pushed for the robots.
+  # The directory stays OUTSIDE .github/: Dependabot gives the
+  # `workflows` permission only to the github-actions ecosystem, and its
+  # docker PR touching .github/etl-image/ was refused with "The request
+  # contains invalid or unauthorized changes" (run 46433533959,
+  # 2026-11-30; dependabot-core#15237).
   - package-ecosystem: "docker"
-    directory: "/.github/etl-image"
+    directory: "/etl-image"
     schedule:
       interval: "weekly"
       day: "monday"
