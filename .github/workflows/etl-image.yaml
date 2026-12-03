@@ -1,5 +1,5 @@
 # Build, test and publish the environment of the ETL robots
-# (.github/etl-image/Dockerfile), and hand its digest to them.
+# (etl-image/Dockerfile), and hand its digest to them.
 #
 # Since 2026-11-18 the robots (etl-mirror, etl-rad, zenodo-edition) run
 # inside this image instead of rebuilding R and its libraries from the apt
@@ -29,14 +29,14 @@ on:
         value: ${{ jobs.image.outputs.image }}
   pull_request:
     paths:
-      - ".github/etl-image/**"
+      - "etl-image/**"
       - ".github/workflows/etl-image.yaml"
       - "DESCRIPTION"
       - "inst/etl/**"
   push:
     branches: [main]
     paths:
-      - ".github/etl-image/**"
+      - "etl-image/**"
       - ".github/workflows/etl-image.yaml"
       - "DESCRIPTION"
       - "inst/etl/**"
@@ -66,7 +66,7 @@ jobs:
         run: |
           set -euo pipefail
           {
-            cat .github/etl-image/Dockerfile .github/etl-image/smoke.R
+            cat etl-image/Dockerfile etl-image/smoke.R
             awk '/^(Depends|Imports|LinkingTo):/ {f = 1; print; next}
                  /^[A-Za-z@\/]+:/ {f = 0} f' DESCRIPTION
             sed 's/#.*//' inst/etl/*.R |
@@ -107,7 +107,7 @@ jobs:
         uses: docker/build-push-action@v7
         with:
           context: .
-          file: .github/etl-image/Dockerfile
+          file: etl-image/Dockerfile
           load: true
           tags: ${{ env.IMAGE }}:${{ steps.tag.outputs.tag }}
           cache-from: type=gha,scope=etl-image

@@ -64,4 +64,4 @@ RUN Rscript -e "pak::pkg_install(c('deps::/tmp/cvmdata', 'arrow', 'digest', 'dpl
  && Rscript -e "pak::cache_clean()" \
  && rm -rf /tmp/cvmdata /var/lib/apt/lists/*
 
-COPY .github/etl-image/smoke.R /opt/cvmdata-etl/smoke.R
+COPY etl-image/smoke.R /opt/cvmdata-etl/smoke.R
