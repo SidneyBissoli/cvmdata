@@ -43,7 +43,10 @@
   refused for quota left the DFP mirror without the history file of the
   individual balance sheet (`bpa`) for 2014, which its index still
   listed; the file was restored on 2026-12-03 from the 2026-11-15 edition
-  on Zenodo, whose rows had not changed since.
+  on Zenodo, whose rows had not changed since. The robots also upload
+  less: the weekly mirror sends to the `-latest` release only the files
+  whose content changed (it used to send all of them, 312 in DFP), and
+  the scale labelling only the history files whose labels changed.
 
 # cvmdata 0.3.1 (2026-11-16)
 

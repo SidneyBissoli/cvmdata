@@ -44,11 +44,13 @@
 # and the complete `__source_hash.json`, whose `releases` map says, for
 # each partition, which snapshot release holds its bytes; `snapshots`
 # lists every date published and `files` carries the sha256 and size of
-# each parquet. `-latest` is still rewritten whole, so installed clients
-# keep working; a client pinned to a date reads the snapshot sidecar and
-# follows the pointers. Snapshot releases are never deleted. A sidecar
-# without `releases` (written before this feature) forces a publish even
-# when the hash is unchanged, so the first snapshot gets created.
+# each parquet. `-latest` still carries every partition, so installed
+# clients keep working (since 2026-12-03 only the changed ones are
+# uploaded to it, latest_upload_plan()); a client pinned to a date
+# reads the snapshot sidecar and follows the pointers. Snapshot
+# releases are never deleted. A sidecar without `releases` (written
+# before this feature) forces a publish even when the hash is
+# unchanged, so the first snapshot gets created.
 #
 # After the upload each release is forced out of draft and checked
 # without credentials: on 2026-10-19 the vlmo release had been a draft
@@ -713,6 +715,35 @@ if (dry_run) {
 
 # Publish ---------------------------------------------------------------
 
+# Only the partitions whose content changed (or whose asset on `-latest`
+# is not the one the previous sidecar described) are uploaded; the rest
+# stay as they are and keep their digest in `files`
+# (latest_upload_plan(), util-snapshot.R). A `-latest` that cannot be
+# listed, as on a dataset's first publish, uploads everything.
+read_live_digests <- function(tag) {
+  attempt <- function() {
+    tryCatch(release_asset_digests(tag), error = function(e) NULL)
+  }
+  live <- attempt()
+  if (is.null(live) && wait_for_api_quota()) {
+    live <- attempt()
+  }
+  live %||% character()
+}
+latest_plan <- latest_upload_plan(
+  source_hash$files,
+  prev,
+  changed_rels,
+  read_live_digests(tag)
+)
+source_hash$files <- latest_plan$files
+message(sprintf(
+  "[03-publish] -latest: uploading %d of %d partition(s); %d unchanged kept",
+  length(latest_plan$upload),
+  length(parquets),
+  length(parquets) - length(latest_plan$upload)
+))
+
 # The notes carry the data licence: the CVM publishes these datasets
 # under the ODbL v1.0 and the mirror is a derivative database, so the
 # notice must travel with it (ODbL 4.2). It goes in the notes, not in
@@ -962,8 +993,14 @@ stage_assets <- function(paths, root) {
 # History assets that did not change this run stay as they are on the
 # release (they are never stale, see below), so only the ones written
 # now are uploaded.
+parquet_rels <- gsub(
+  "\\",
+  "/",
+  substring(parquets, nchar(dataset_dir) + 2L),
+  fixed = TRUE
+)
 assets <- c(
-  stage_assets(parquets, dataset_dir),
+  stage_assets(parquets[parquet_rels %in% latest_plan$upload], dataset_dir),
   stage_assets(history$files, history_dir),
   hash_asset
 )
@@ -1033,7 +1070,9 @@ if (!is.null(attr(current, "status"))) {
 # re-uploaded on every publish.
 listed <- current
 current <- current[mirror_is_partition_asset(current)]
-stale <- setdiff(current, gsub("=", ".", basename(assets), fixed = TRUE))
+# Against every partition of the tree, not the uploads: since 2026-12-03
+# the unchanged partitions are kept on the release, not uploaded again.
+stale <- setdiff(current, vapply(parquet_rels, public_asset_name, ""))
 if (length(stale) == length(current) && length(current) > 0L) {
   stop(
     "every asset of the release looks stale; refusing to delete them",

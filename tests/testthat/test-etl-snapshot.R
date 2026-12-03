@@ -408,3 +408,65 @@ test_that("a dated sidecar takes the omissions of the bytes it points to", {
   again <- snapshot_add_omitted(res$sidecar, reports, key)
   expect_length(again$sidecar$privacy_omitted, 2L)
 })
+
+# 2026-12-03: -latest receives only the partitions whose content changed;
+# the others keep the bytes already on the release (reuploading all 312
+# partitions of dfp every run spent the hourly API quota).
+test_that("latest_upload_plan keeps unchanged partitions served as recorded", {
+  load_etl_snapshot()
+  a <- "bpa/report_type=ind/year=2024/part-0.parquet"
+  b <- "bpa/report_type=ind/year=2025/part-0.parquet"
+  c <- "submissao/year=2025/part-0.parquet"
+  local <- list(
+    a = list(sha256 = "new-a", size = 10),
+    b = list(sha256 = "new-b", size = 20),
+    c = list(sha256 = "new-c", size = 30)
+  )
+  names(local) <- c(a, b, c)
+  prev <- list(files = list())
+  prev$files[[a]] <- list(sha256 = "old-a", size = 11)
+  prev$files[[b]] <- list(sha256 = "old-b", size = 21)
+  prev$files[[c]] <- list(sha256 = "old-c", size = 31)
+  live <- c(
+    "bpa__report_type.ind__year.2024__part-0.parquet" = "old-a",
+    "bpa__report_type.ind__year.2025__part-0.parquet" = "old-b",
+    "submissao__year.2025__part-0.parquet" = "old-c"
+  )
+  plan <- latest_upload_plan(local, prev, changed = b, live = live)
+  expect_identical(plan$upload, b)
+  # the kept entries describe the bytes the release serves
+  expect_identical(plan$files[[a]], prev$files[[a]])
+  expect_identical(plan$files[[c]], prev$files[[c]])
+  expect_identical(plan$files[[b]], local[[b]])
+})
+
+test_that("latest_upload_plan uploads what the release does not serve", {
+  load_etl_snapshot()
+  a <- "bpa/report_type=ind/year=2024/part-0.parquet"
+  local <- stats::setNames(list(list(sha256 = "new", size = 1)), a)
+  prev <- list(files = stats::setNames(list(list(sha256 = "old", size = 2)), a))
+  name <- "bpa__report_type.ind__year.2024__part-0.parquet"
+  # asset missing from the release (lost, as bpa ind 2014 history on 02/12)
+  expect_identical(
+    latest_upload_plan(local, prev, character(), character())$upload,
+    a
+  )
+  # asset replaced by other bytes
+  live <- stats::setNames("other", name)
+  expect_identical(latest_upload_plan(local, prev, character(), live)$upload, a)
+  # asset listed without a digest
+  live <- stats::setNames(NA_character_, name)
+  expect_identical(latest_upload_plan(local, prev, character(), live)$upload, a)
+  # previous sidecar without `files` (or no previous sidecar)
+  live <- stats::setNames("old", name)
+  expect_identical(
+    latest_upload_plan(local, list(), character(), live)$upload,
+    a
+  )
+  expect_identical(latest_upload_plan(local, NULL, character(), live)$upload, a)
+  # the same asset, served as recorded and unchanged: kept
+  expect_identical(
+    latest_upload_plan(local, prev, character(), live)$upload,
+    character()
+  )
+})

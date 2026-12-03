@@ -391,3 +391,14 @@ test_that("the stage parses its arguments", {
     "dfp and itr only"
   )
 })
+
+# 2026-12-03: the labelling re-uploads only the history assets whose
+# content it changed.
+test_that("scale_moved_assets picks the assets whose content hash moved", {
+  load_etl_scale()
+  recorded <- list(a = "h1", b = "h2")
+  hashes <- c(a = "h1", b = "h9", c = "h3")
+  expect_identical(scale_moved_assets(recorded, hashes), c("b", "c"))
+  expect_identical(scale_moved_assets(list(), c(a = "h1")), "a")
+  expect_identical(scale_moved_assets(recorded, c(a = "h1")), character())
+})
