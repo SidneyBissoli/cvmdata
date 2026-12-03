@@ -200,7 +200,12 @@ test_that("the repair writes a read sidecar back with its nulls", {
   skip_if_not_installed("jsonlite")
   withr::local_options(cvmdata.etl_testing = TRUE)
   env <- environment()
-  scripts <- c("00-config.R", "util-release.R", "repair-snapshot-digests.R")
+  scripts <- c(
+    "00-config.R",
+    "util-gh.R",
+    "util-release.R",
+    "repair-snapshot-digests.R"
+  )
   for (script in scripts) {
     sys.source(etl_script_path(script), envir = env)
   }
@@ -249,7 +254,7 @@ test_that("a skip field read as an empty list becomes null again", {
 # lists, and a stale copy is fetched again through the API.
 load_etl_release <- function(env = parent.frame()) {
   withr::local_options(cvmdata.etl_testing = TRUE)
-  for (script in c("00-config.R", "util-release.R")) {
+  for (script in c("00-config.R", "util-gh.R", "util-release.R")) {
     sys.source(etl_script_path(script), envir = env)
   }
 }

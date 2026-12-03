@@ -37,6 +37,12 @@ jobs:
     env:
       GITHUB_PAT: ${{ secrets.GITHUB_TOKEN }}
       R_KEEP_PKG_SOURCE: yes
+      # Compile source packages on every core of the runner. On R devel
+      # P3M has no binaries, so pak builds them: duckdb 2.0.1 alone ran
+      # past 40 min on one core on 2026-11-26 and 2026-12-03, the job hit
+      # the 45-min limit, and the dependency cache, saved only by a job
+      # that finishes, was never written, so every run started over.
+      MAKEFLAGS: -j4
 
     steps:
       - uses: actions/checkout@v7

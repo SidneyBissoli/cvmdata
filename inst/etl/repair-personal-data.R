@@ -42,9 +42,15 @@
 # nothing. Setting `options(cvmdata.etl_testing = TRUE)` loads the helpers
 # and skips the entry point.
 
-for (sibling in c("00-config.R", "util-release.R", "util-privacy.R")) {
+for (sibling in c(
+  "00-config.R",
+  "util-gh.R",
+  "util-release.R",
+  "util-privacy.R"
+)) {
   marker <- c(
     "00-config.R" = "mirror_tag_latest",
+    "util-gh.R" = "gh_quota_aware",
     "util-release.R" = "download_public_asset",
     "util-privacy.R" = "mirror_apply_privacy"
   )[[sibling]]

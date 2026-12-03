@@ -2,7 +2,8 @@
 #
 # Shared by 03-publish.R, 04-rad-fetch.R and 05-label-scale.R, which
 # until 2026-11-06 each carried a copy. Depends on `00-config.R` having
-# been sourced first for `mirror_repo`.
+# been sourced first for `mirror_repo`, and on `util-gh.R` for
+# gh_quota_aware(), which the upload and delete helpers call.
 
 stopifnot(requireNamespace("httr2", quietly = TRUE))
 
@@ -177,14 +178,12 @@ parse_asset_digests <- function(json) {
   digests
 }
 
-# Uploads one asset to the release, replacing an asset of the same name;
-# four attempts with a growing wait, then an error.
 # Deletes one asset of a release. Used by the repair of the dated
 # snapshots for the tables the mirror no longer carries; stops when gh
 # refuses, because a partly cleaned snapshot must not pass for done.
+# A spent API quota is waited out (gh_quota_aware(), util-gh.R).
 delete_release_asset <- function(tag, name) {
-  status <- system2(
-    "gh",
+  status <- gh_quota_aware(
     c(
       "release",
       "delete-asset",
@@ -201,10 +200,18 @@ delete_release_asset <- function(tag, name) {
   invisible(TRUE)
 }
 
+# Uploads one asset to the release, replacing an asset of the same name;
+# four attempts with a growing wait, then an error. Each attempt waits
+# out a spent API quota first (gh_quota_aware(), util-gh.R), which the
+# growing wait cannot outlast: on 2026-12-02 the scale stage relabelling
+# 16 years of dfp spent the workflow token's hourly quota, and
+# `--clobber` had already deleted bpa ind 2014's history when the four
+# uploads were refused, so the release lost the asset its sidecar still
+# listed and every later run of 04/05 stopped on it (restored from the
+# 2026-11-15 Zenodo edition, whose rows were unchanged).
 upload_release_asset <- function(tag, path, attempts = 4L) {
   for (attempt in seq_len(attempts)) {
-    status <- system2(
-      "gh",
+    status <- gh_quota_aware(
       c(
         "release",
         "upload",

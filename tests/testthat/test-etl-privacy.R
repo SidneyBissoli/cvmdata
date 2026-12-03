@@ -188,6 +188,7 @@ test_that("the repair rewrites a dirty parquet once and leaves a clean one", {
   withr::local_options(cvmdata.etl_testing = TRUE)
   for (script in c(
     "00-config.R",
+    "util-gh.R",
     "util-release.R",
     "util-privacy.R",
     "repair-personal-data.R"

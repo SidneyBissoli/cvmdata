@@ -40,12 +40,14 @@
 
 for (sibling in c(
   "00-config.R",
+  "util-gh.R",
   "util-release.R",
   "util-privacy.R",
   "util-zenodo.R"
 )) {
   marker <- c(
     "00-config.R" = "mirror_tag_latest",
+    "util-gh.R" = "gh_quota_aware",
     "util-release.R" = "download_public_asset",
     "util-privacy.R" = "mirror_apply_privacy",
     "util-zenodo.R" = "edition_date_for"
