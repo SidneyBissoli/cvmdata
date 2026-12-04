@@ -1,14 +1,14 @@
 # cvmdata
 
-[English](https://github.com/SidneyBissoli/cvmdata/blob/main/README.md)
-\| **Português**
-
 [![Lifecycle:
 experimental](https://img.shields.io/badge/lifecycle-experimental-orange.svg)](https://lifecycle.r-lib.org/articles/stages.html#experimental)
 [![R-CMD-check](https://github.com/SidneyBissoli/cvmdata/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/SidneyBissoli/cvmdata/actions/workflows/R-CMD-check.yaml)
 [![Codecov test
 coverage](https://codecov.io/gh/SidneyBissoli/cvmdata/graph/badge.svg)](https://app.codecov.io/gh/SidneyBissoli/cvmdata)
 [![pkgdown](https://github.com/SidneyBissoli/cvmdata/actions/workflows/pkgdown.yaml/badge.svg)](https://github.com/SidneyBissoli/cvmdata/actions/workflows/pkgdown.yaml)
+
+🇺🇸 [Read in
+English](https://github.com/SidneyBissoli/cvmdata/blob/main/README.md)
 
 API tidy para os dados abertos da CVM sobre companhias abertas. Lê nove
 conjuntos e 104 tabelas por uma única função: o cadastro (`cad`), as
@@ -35,6 +35,10 @@ Open Database License (ODbL) e o espelho é redistribuído sob a mesma
 licença; veja [Proveniência e licença dos
 dados](#proveni%C3%AAncia-e-licen%C3%A7a-dos-dados) abaixo.
 
+> **Projeto independente.** O `cvmdata` não tem vínculo com a CVM nem é
+> endossado por ela. Os dados são da CVM, lidos do Portal de Dados
+> Abertos ou do espelho do pacote.
+
 ## Por que cvmdata
 
 A CVM publica os formulários em ZIPs anuais de CSVs com codificação
@@ -48,7 +52,7 @@ e embarca o dicionário oficial como snapshot, então os tipos de coluna
 vêm prontos.
 
 Dois pacotes de R no CRAN, ambos de Marcelo Perlin e colegas, leem o
-mesmo portal (conferido no CRAN em 15/11/2026):
+mesmo portal:
 
 - [`GetDFPData2`](https://cran.r-project.org/package=GetDFPData2)
   (0.6.5) lê as demonstrações anuais (DFP), o cadastro das companhias e
@@ -90,7 +94,9 @@ embarcados):
 [`library`](https://rdrr.io/r/base/library.html)`(`[`cvmdata`](https://github.com/SidneyBissoli/cvmdata)`)`\
 \
 [`cvm_datasets`](https://sidneybissoli.github.io/cvmdata/reference/cvm_datasets.md)`(``)`\
-`#> [1] "cad"  "cgvn" "dfp"  "fca"  "fre"  "ipe"  "itr"  "vlmo"`
+`#> [1] "cad"            "cgvn"           "dfp"            "fca"           `\
+`#> [5] "fre"            "ipe"            "itr"            "recompra_acoes"`\
+`#> [9] "vlmo"`
 
 O dicionário embarcado expõe os tipos e descrições que a CVM publica
 para cada coluna:
@@ -107,7 +113,7 @@ para cada coluna:
 |:-------------|:--------------------------------|:-----------|--------:|
 | cd_conta     | Código da conta                 | varchar    |      18 |
 | cd_cvm       | Código CVM                      | char       |       6 |
-| cnpj_cia     | CNPJ da companhia               | varchar    |      20 |
+| cnpj_cia     | CNPJ da companhia               | varchar    |      18 |
 | denom_cia    | Nome empresarial da companhia   | varchar    |     100 |
 | ds_conta     | Descrição da conta              | varchar    |     100 |
 | dt_fim_exerc | Data fim do exercício social    | date       |      10 |
@@ -176,9 +182,8 @@ API exportada está agrupada em cinco famílias:
 
 - **Fetcher** —
   [`cvm_fetch()`](https://sidneybissoli.github.io/cvmdata/reference/cvm_fetch.md)
-  é a função única para qualquer dataset e tabela; os grupos ainda no
-  roadmap (fundos, agentes, ofertas, eventos) vão estendê-la pelos seus
-  schemas.
+  é a função única para qualquer dataset e tabela do grupo de companhias
+  abertas.
   [`cvm_versions()`](https://sidneybissoli.github.io/cvmdata/reference/cvm_versions.md)
   devolve todas as versões conhecidas de um documento.
 - **Discovery** —
@@ -213,8 +218,8 @@ backends, selecionáveis via
 ou pelo argumento `source` de
 [`cvm_fetch()`](https://sidneybissoli.github.io/cvmdata/reference/cvm_fetch.md):
 
-- `"mirror"` (**o padrão** desde a v0.1.0) — snapshots em Parquet dos
-  arquivos da CVM publicados nos GitHub Releases deste repositório
+- `"mirror"` (**o padrão**) — snapshots em Parquet dos arquivos da CVM
+  publicados nos GitHub Releases deste repositório
   (`mirror-<group>-<dataset>-latest`) e consultados via DuckDB com
   filter pushdown por ano. O espelho é produzido e atualizado toda
   semana pelo ETL em `inst/etl/`, mantido pelo autor do pacote, não pela
@@ -255,10 +260,9 @@ pedir que o nome saia estão no aviso de privacidade,
 
 ### Como citar os dados
 
-O espelho é depositado no Zenodo em edições com DOI (o plano é quatro
-por ano), para que um estudo possa citar exatamente o dado que usou e
-para que o dado sobreviva às releases do GitHub. Cite a edição que você
-usou; o DOI
+O espelho é depositado no Zenodo em edições com DOI, para que um estudo
+possa citar exatamente o dado que usou e para que o dado sobreviva às
+releases do GitHub. Cite a edição que você usou; o DOI
 [10.5281/zenodo.24260440](https://doi.org/10.5281/zenodo.24260440)
 aponta sempre para a mais recente. A primeira edição é de 15/11/2026
 ([10.5281/zenodo.24260441](https://doi.org/10.5281/zenodo.24260441)).

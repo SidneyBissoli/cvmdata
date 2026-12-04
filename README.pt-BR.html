@@ -46,19 +46,21 @@
       <small class="dont-index">Source: <a href="https://github.com/SidneyBissoli/cvmdata/blob/main/README.pt-BR.md" class="external-link"><code>README.pt-BR.md</code></a></small>
     </div>
 
-
-<p><a href="https://github.com/SidneyBissoli/cvmdata/blob/main/README.md" class="external-link">English</a> | <strong>Português</strong></p>
 <div id="cvmdata" class="section level1">
 
 <!-- badges: start -->
 <p><a href="https://lifecycle.r-lib.org/articles/stages.html#experimental" class="external-link"><img src="https://img.shields.io/badge/lifecycle-experimental-orange.svg" alt="Lifecycle: experimental"></a> <a href="https://github.com/SidneyBissoli/cvmdata/actions/workflows/R-CMD-check.yaml" class="external-link"><img src="https://github.com/SidneyBissoli/cvmdata/actions/workflows/R-CMD-check.yaml/badge.svg" alt="R-CMD-check"></a> <a href="https://app.codecov.io/gh/SidneyBissoli/cvmdata" class="external-link"><img src="https://codecov.io/gh/SidneyBissoli/cvmdata/graph/badge.svg" alt="Codecov test coverage"></a> <a href="https://github.com/SidneyBissoli/cvmdata/actions/workflows/pkgdown.yaml" class="external-link"><img src="https://github.com/SidneyBissoli/cvmdata/actions/workflows/pkgdown.yaml/badge.svg" alt="pkgdown"></a> <!-- badges: end --></p>
+<p>🇺🇸 <a href="https://github.com/SidneyBissoli/cvmdata/blob/main/README.md" class="external-link">Read in English</a></p>
 <p>API tidy para os dados abertos da CVM sobre companhias abertas. Lê nove conjuntos e 104 tabelas por uma única função: o cadastro (<code>cad</code>), as demonstrações anuais e trimestrais (<code>dfp</code>, <code>itr</code>), o Formulário de Referência (<code>fre</code>), o Formulário Cadastral (<code>fca</code>, que liga os tickers da B3 às companhias), o informe do código de governança (<code>cgvn</code>), os valores mobiliários negociados e detidos (<code>vlmo</code>), os programas de recompra de ações (<code>recompra_acoes</code>) e o índice de documentos periódicos e eventuais (<code>ipe</code>).</p>
 <p>Nomes de tabelas, colunas, valores categóricos e texto livre são preservados em português, exatamente como a CVM publica. Nomes de função, argumentos e atributos de metadado seguem o padrão inglês-tidyverse esperado pelo rOpenSci e CRAN.</p>
 <p><strong>De onde vêm os dados.</strong> Por padrão, o <code>cvmdata</code> <em>não</em> lê o portal da CVM a cada chamada: lê um <strong>espelho</strong> do portal — snapshots em Parquet dos arquivos da CVM, mantidos pelo autor do pacote nos <a href="https://github.com/SidneyBissoli/cvmdata/releases" class="external-link">GitHub Releases</a> deste repositório e atualizados toda semana por um pipeline automatizado. Passe <code>source = "cvm"</code> (ou chame <code>cvm_source_set("cvm")</code>) para ler o portal oficial diretamente. A CVM publica esses conjuntos sob a licença Open Database License (ODbL) e o espelho é redistribuído sob a mesma licença; veja <a href="#proveni%C3%AAncia-e-licen%C3%A7a-dos-dados">Proveniência e licença dos dados</a> abaixo.</p>
+<blockquote>
+<p><strong>Projeto independente.</strong> O <code>cvmdata</code> não tem vínculo com a CVM nem é endossado por ela. Os dados são da CVM, lidos do Portal de Dados Abertos ou do espelho do pacote.</p>
+</blockquote>
 <div class="section level2">
 <h2 id="por-que-cvmdata">Por que cvmdata<a class="anchor" aria-label="anchor" href="#por-que-cvmdata"></a></h2>
 <p>A CVM publica os formulários em ZIPs anuais de CSVs com codificação ISO-8859-1, schema específico por tabela e sem dicionário de dados unificado. Workflows comuns — “me dá o DFP da empresa X de 2018 a 2024” — exigem download manual, tratamento de encoding, conversão de <code>VL_CONTA</code> por <code>ESCALA_MOEDA</code> e join contra uma <code>submissao</code> separada para traduzir CD_CVM em CNPJ. O <code>cvmdata</code> consolida tudo isso atrás de uma chamada <code>cvm_fetch(dataset, table, cnpj, year, basis, reading, ...)</code> e embarca o dicionário oficial como snapshot, então os tipos de coluna vêm prontos.</p>
-<p>Dois pacotes de R no CRAN, ambos de Marcelo Perlin e colegas, leem o mesmo portal (conferido no CRAN em 15/11/2026):</p>
+<p>Dois pacotes de R no CRAN, ambos de Marcelo Perlin e colegas, leem o mesmo portal:</p>
 <ul><li>
 <a href="https://cran.r-project.org/package=GetDFPData2" class="external-link"><code>GetDFPData2</code></a> (0.6.5) lê as demonstrações anuais (DFP), o cadastro das companhias e os tickers da B3.</li>
 <li>
@@ -80,7 +82,9 @@
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/SidneyBissoli/cvmdata" class="external-link">cvmdata</a></span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu"><a href="reference/cvm_datasets.html">cvm_datasets</a></span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="co">#&gt; [1] "cad"  "cgvn" "dfp"  "fca"  "fre"  "ipe"  "itr"  "vlmo"</span></span></code></pre></div>
+<span><span class="co">#&gt; [1] "cad"            "cgvn"           "dfp"            "fca"           </span></span>
+<span><span class="co">#&gt; [5] "fre"            "ipe"            "itr"            "recompra_acoes"</span></span>
+<span><span class="co">#&gt; [9] "vlmo"</span></span></code></pre></div>
 <p>O dicionário embarcado expõe os tipos e descrições que a CVM publica para cada coluna:</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">dict</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/cvm_dictionary.html">cvm_dictionary</a></span><span class="op">(</span><span class="st">"dfp"</span>, <span class="st">"bpa"</span><span class="op">)</span></span>
@@ -136,7 +140,7 @@ CNPJ da companhia
 varchar
 </td>
 <td style="text-align:right;">
-20
+18
 </td>
 </tr><tr><td style="text-align:left;">
 denom_cia
@@ -238,7 +242,7 @@ varchar
 <h2 id="documentação">Documentação<a class="anchor" aria-label="anchor" href="#documenta%C3%A7%C3%A3o"></a></h2>
 <p>Referência e artigos em <a href="https://sidneybissoli.github.io/cvmdata/" class="uri">https://sidneybissoli.github.io/cvmdata/</a>. A API exportada está agrupada em cinco famílias:</p>
 <ul><li>
-<strong>Fetcher</strong> — <code><a href="reference/cvm_fetch.html">cvm_fetch()</a></code> é a função única para qualquer dataset e tabela; os grupos ainda no roadmap (fundos, agentes, ofertas, eventos) vão estendê-la pelos seus schemas. <code><a href="reference/cvm_versions.html">cvm_versions()</a></code> devolve todas as versões conhecidas de um documento.</li>
+<strong>Fetcher</strong> — <code><a href="reference/cvm_fetch.html">cvm_fetch()</a></code> é a função única para qualquer dataset e tabela do grupo de companhias abertas. <code><a href="reference/cvm_versions.html">cvm_versions()</a></code> devolve todas as versões conhecidas de um documento.</li>
 <li>
 <strong>Discovery</strong> — <code><a href="reference/cvm_groups.html">cvm_groups()</a></code>, <code><a href="reference/cvm_datasets.html">cvm_datasets()</a></code>, <code><a href="reference/cvm_tables.html">cvm_tables()</a></code>, <code><a href="reference/cvm_dictionary.html">cvm_dictionary()</a></code>, <code><a href="reference/cvm_codelist.html">cvm_codelist()</a></code>, <code><a href="reference/cvm_dataset_years.html">cvm_dataset_years()</a></code>.</li>
 <li>
@@ -252,7 +256,7 @@ varchar
 <h2 id="proveniência-e-licença-dos-dados">Proveniência e licença dos dados<a class="anchor" aria-label="anchor" href="#proveni%C3%AAncia-e-licen%C3%A7a-dos-dados"></a></h2>
 <p>Todos os dados têm origem no Portal de Dados Abertos da CVM (<a href="https://dados.cvm.gov.br/" class="external-link uri">https://dados.cvm.gov.br/</a>). O pacote chega a eles por um de dois backends, selecionáveis via <code><a href="reference/cvm_source_set.html">cvm_source_set()</a></code> ou pelo argumento <code>source</code> de <code><a href="reference/cvm_fetch.html">cvm_fetch()</a></code>:</p>
 <ul><li>
-<code>"mirror"</code> (<strong>o padrão</strong> desde a v0.1.0) — snapshots em Parquet dos arquivos da CVM publicados nos GitHub Releases deste repositório (<code>mirror-&lt;group&gt;-&lt;dataset&gt;-latest</code>) e consultados via DuckDB com filter pushdown por ano. O espelho é produzido e atualizado toda semana pelo ETL em <code>inst/etl/</code>, mantido pelo autor do pacote, não pela CVM. Costuma ser ~30× mais rápido que o portal; sua defasagem é limitada pela atualização semanal. O espelho omite um ano quando a CVM publica o CSV daquele ano sem linhas de dados. Cada rodada semanal também guarda um retrato datado (<code>mirror-&lt;group&gt;-&lt;dataset&gt;-snapshot-&lt;AAAA-MM-DD&gt;</code>), de modo que <code>cvm_release_set("2026-11-01")</code> fixa a sessão no espelho como ele estava naquele dia; o padrão <code>"latest"</code> acompanha a atualização semanal.</li>
+<code>"mirror"</code> (<strong>o padrão</strong>) — snapshots em Parquet dos arquivos da CVM publicados nos GitHub Releases deste repositório (<code>mirror-&lt;group&gt;-&lt;dataset&gt;-latest</code>) e consultados via DuckDB com filter pushdown por ano. O espelho é produzido e atualizado toda semana pelo ETL em <code>inst/etl/</code>, mantido pelo autor do pacote, não pela CVM. Costuma ser ~30× mais rápido que o portal; sua defasagem é limitada pela atualização semanal. O espelho omite um ano quando a CVM publica o CSV daquele ano sem linhas de dados. Cada rodada semanal também guarda um retrato datado (<code>mirror-&lt;group&gt;-&lt;dataset&gt;-snapshot-&lt;AAAA-MM-DD&gt;</code>), de modo que <code>cvm_release_set("2026-11-01")</code> fixa a sessão no espelho como ele estava naquele dia; o padrão <code>"latest"</code> acompanha a atualização semanal.</li>
 <li>
 <code>"cvm"</code> — HTTP direto ao Portal de Dados Abertos da CVM. Use quando precisar de frescor byte a byte contra o regulador, ou quando preferir não depender de um espelho de terceiro.</li>
 </ul><p>Todo tibble retornado carrega atributos de proveniência (<code>source</code>, <code>fetched_at</code>, <code>group</code>, <code>dataset</code>, <code>table</code>, <code>package_version</code>, <code>release</code>), permitindo a qualquer consumidor auditar qual backend, e qual release do espelho, serviu os dados.</p>
@@ -260,7 +264,7 @@ varchar
 <p>O espelho guarda dados sobre companhias, não sobre pessoas; as tabelas que descrevem pessoas são lidas direto da CVM. O que o espelho deixa de fora, quem responde por ele e como uma pessoa citada em um texto pode pedir que o nome saia estão no aviso de privacidade, <a href="PRIVACY.pt-BR.html"><code>PRIVACY.pt-BR.md</code></a> (<a href="PRIVACY.html">in English</a>).</p>
 <div class="section level3">
 <h3 id="como-citar-os-dados">Como citar os dados<a class="anchor" aria-label="anchor" href="#como-citar-os-dados"></a></h3>
-<p>O espelho é depositado no Zenodo em edições com DOI (o plano é quatro por ano), para que um estudo possa citar exatamente o dado que usou e para que o dado sobreviva às releases do GitHub. Cite a edição que você usou; o DOI <a href="https://doi.org/10.5281/zenodo.24260440" class="external-link">10.5281/zenodo.24260440</a> aponta sempre para a mais recente. A primeira edição é de 15/11/2026 (<a href="https://doi.org/10.5281/zenodo.24260441" class="external-link">10.5281/zenodo.24260441</a>). <code>citation("cvmdata")</code> traz o pacote e os dados.</p>
+<p>O espelho é depositado no Zenodo em edições com DOI, para que um estudo possa citar exatamente o dado que usou e para que o dado sobreviva às releases do GitHub. Cite a edição que você usou; o DOI <a href="https://doi.org/10.5281/zenodo.24260440" class="external-link">10.5281/zenodo.24260440</a> aponta sempre para a mais recente. A primeira edição é de 15/11/2026 (<a href="https://doi.org/10.5281/zenodo.24260441" class="external-link">10.5281/zenodo.24260441</a>). <code>citation("cvmdata")</code> traz o pacote e os dados.</p>
 </div>
 </div>
 <div class="section level2">
@@ -281,7 +285,6 @@ varchar
 <p>MIT © Sidney Bissoli.</p>
 </div>
 </div>
-
 
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside></div>

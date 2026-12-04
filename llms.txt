@@ -1,7 +1,7 @@
 # cvmdata
 
-**English** \|
-[Português](https://github.com/SidneyBissoli/cvmdata/blob/main/README.pt-BR.md)
+🇧🇷 [Leia em
+Português](https://github.com/SidneyBissoli/cvmdata/blob/main/README.pt-BR.md)
 
 `cvmdata` provides a tidy API to the open data published by the
 Brazilian Securities and Exchange Commission (CVM — Comissão de Valores
@@ -29,6 +29,10 @@ CVM publishes these datasets under the Open Database License (ODbL) and
 the mirror is redistributed under the same licence; see [Data provenance
 and licence](#data-provenance-and-licence) below.
 
+> **Independent project.** `cvmdata` is not affiliated with or endorsed
+> by the CVM. The data is the CVM’s, read from its Open Data Portal or
+> from the package’s mirror of it.
+
 ## Why cvmdata
 
 CVM publishes filings as yearly ZIPs of CSVs with mixed encodings,
@@ -42,7 +46,7 @@ ships the official dictionary as an embedded snapshot, so column types
 are picked up automatically.
 
 Two R packages on CRAN, both by Marcelo Perlin and colleagues, read the
-same portal (checked on CRAN on 2026-11-15):
+same portal:
 
 - [`GetDFPData2`](https://cran.r-project.org/package=GetDFPData2)
   (0.6.5) reads the annual statements (DFP), the company register and
@@ -171,9 +175,8 @@ The exported API is grouped into five families:
 
 - **Fetcher** —
   [`cvm_fetch()`](https://sidneybissoli.github.io/cvmdata/reference/cvm_fetch.md)
-  is the single function for every dataset and table; the groups still
-  on the roadmap (funds, agents, offerings, events) will extend it
-  through their schemas.
+  is the single function for every dataset and table of the
+  listed-companies group.
   [`cvm_versions()`](https://sidneybissoli.github.io/cvmdata/reference/cvm_versions.md)
   returns every known version of a filing.
 - **Discovery** —
@@ -211,8 +214,8 @@ backends, selectable via
 or the `source` argument of
 [`cvm_fetch()`](https://sidneybissoli.github.io/cvmdata/reference/cvm_fetch.md):
 
-- `"mirror"` (**the default** since v0.1.0) — Parquet snapshots of the
-  CVM files published in this repository’s GitHub Releases
+- `"mirror"` (**the default**) — Parquet snapshots of the CVM files
+  published in this repository’s GitHub Releases
   (`mirror-<group>-<dataset>-latest`) and queried via DuckDB with
   year-partition filter pushdown. The mirror is produced and refreshed
   weekly by the ETL under `inst/etl/`, maintained by the package author,
@@ -252,9 +255,9 @@ português](https://sidneybissoli.github.io/cvmdata/PRIVACY.pt-BR.md)).
 
 ### Citing the data
 
-The mirror is deposited on Zenodo in editions with a DOI (the plan is
-four a year), so that a study can cite the exact data it used and the
-data outlives the GitHub releases. Cite the edition you used; the DOI
+The mirror is deposited on Zenodo in editions with a DOI, so that a
+study can cite the exact data it used and the data outlives the GitHub
+releases. Cite the edition you used; the DOI
 [10.5281/zenodo.24260440](https://doi.org/10.5281/zenodo.24260440)
 always resolves to the latest one. The first edition is of 2026-11-15
 ([10.5281/zenodo.24260441](https://doi.org/10.5281/zenodo.24260441)).

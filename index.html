@@ -61,20 +61,23 @@
   </div>
 </nav><div class="container template-home">
 <div class="row">
-  <main id="main" class="col-md-9"><p><strong>English</strong> | <a href="https://github.com/SidneyBissoli/cvmdata/blob/main/README.pt-BR.md" class="external-link">Português</a></p>
-<div class="section level1">
+  <main id="main" class="col-md-9"><div class="section level1">
 <div class="page-header"><h1 id="cvmdata">cvmdata<a class="anchor" aria-label="anchor" href="#cvmdata"></a>
 </h1></div>
 <!-- badges: start -->
 
+<p>🇧🇷 <a href="https://github.com/SidneyBissoli/cvmdata/blob/main/README.pt-BR.md" class="external-link">Leia em Português</a></p>
 <p><code>cvmdata</code> provides a tidy API to the open data published by the Brazilian Securities and Exchange Commission (CVM — Comissão de Valores Mobiliários) on listed companies. It reads nine datasets and 104 tables through one function: the company register (<code>cad</code>), annual and quarterly financial statements (<code>dfp</code>, <code>itr</code>), the reference form (<code>fre</code>), the registration form (<code>fca</code>, which links B3 tickers to companies), the corporate governance code report (<code>cgvn</code>), insider trading positions (<code>vlmo</code>), share buyback programmes (<code>recompra_acoes</code>) and the index of periodic and occasional filings (<code>ipe</code>).</p>
 <p>The package preserves table names, column names, categorical values and free text in Portuguese exactly as CVM publishes them. Function names, arguments and metadata attributes follow English-language rOpenSci and tidyverse conventions.</p>
 <p><strong>Where the data comes from.</strong> By default, <code>cvmdata</code> does <em>not</em> read the CVM portal on every call: it reads a <strong>mirror</strong> of the portal — Parquet snapshots of the CVM files, maintained by the package author in this repository’s <a href="https://github.com/SidneyBissoli/cvmdata/releases" class="external-link">GitHub Releases</a> and refreshed weekly by an automated pipeline. Pass <code>source = "cvm"</code> (or call <code>cvm_source_set("cvm")</code>) to read the official portal directly. The CVM publishes these datasets under the Open Database License (ODbL) and the mirror is redistributed under the same licence; see <a href="#data-provenance-and-licence">Data provenance and licence</a> below.</p>
+<blockquote>
+<p><strong>Independent project.</strong> <code>cvmdata</code> is not affiliated with or endorsed by the CVM. The data is the CVM’s, read from its Open Data Portal or from the package’s mirror of it.</p>
+</blockquote>
 <div class="section level2">
 <h2 id="why-cvmdata">Why cvmdata<a class="anchor" aria-label="anchor" href="#why-cvmdata"></a>
 </h2>
 <p>CVM publishes filings as yearly ZIPs of CSVs with mixed encodings, table-specific schemas, and no unified data dictionary. Common workflows — “give me DFP for company X across 2018-2024” — typically require manual ZIP downloads, ISO-8859-1 handling, scale-by-<code>ESCALA_MOEDA</code> conversion, and joins against a separate <code>submissao</code> header to translate CD_CVM to CNPJ. <code>cvmdata</code> consolidates these steps behind a single <code>cvm_fetch(dataset, table, cnpj, year, basis, reading, ...)</code> call and ships the official dictionary as an embedded snapshot, so column types are picked up automatically.</p>
-<p>Two R packages on CRAN, both by Marcelo Perlin and colleagues, read the same portal (checked on CRAN on 2026-11-15):</p>
+<p>Two R packages on CRAN, both by Marcelo Perlin and colleagues, read the same portal:</p>
 <ul>
 <li>
 <a href="https://cran.r-project.org/package=GetDFPData2" class="external-link"><code>GetDFPData2</code></a> (0.6.5) reads the annual statements (DFP), the company register and the B3 tickers.</li>
@@ -111,7 +114,7 @@
 <span>  format <span class="op">=</span> <span class="st">"html"</span></span>
 <span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/cat.html" class="external-link">cat</a></span><span class="op">(</span><span class="st">'&lt;div align="center"&gt;'</span>, <span class="va">tbl</span>, <span class="st">'&lt;/div&gt;'</span>, sep <span class="op">=</span> <span class="st">"\n"</span><span class="op">)</span></span></code></pre></div>
-<div data-align="center">
+<div align="center">
 <table class="table">
 <thead><tr>
 <th style="text-align:left;">
@@ -284,7 +287,7 @@ varchar
 <p>Reference and articles at <a href="https://sidneybissoli.github.io/cvmdata/" class="uri">https://sidneybissoli.github.io/cvmdata/</a>. The exported API is grouped into five families:</p>
 <ul>
 <li>
-<strong>Fetcher</strong> — <code><a href="reference/cvm_fetch.html">cvm_fetch()</a></code> is the single function for every dataset and table; the groups still on the roadmap (funds, agents, offerings, events) will extend it through their schemas. <code><a href="reference/cvm_versions.html">cvm_versions()</a></code> returns every known version of a filing.</li>
+<strong>Fetcher</strong> — <code><a href="reference/cvm_fetch.html">cvm_fetch()</a></code> is the single function for every dataset and table of the listed-companies group. <code><a href="reference/cvm_versions.html">cvm_versions()</a></code> returns every known version of a filing.</li>
 <li>
 <strong>Discovery</strong> — <code><a href="reference/cvm_groups.html">cvm_groups()</a></code>, <code><a href="reference/cvm_datasets.html">cvm_datasets()</a></code>, <code><a href="reference/cvm_tables.html">cvm_tables()</a></code>, <code><a href="reference/cvm_dictionary.html">cvm_dictionary()</a></code>, <code><a href="reference/cvm_codelist.html">cvm_codelist()</a></code>, <code><a href="reference/cvm_dataset_years.html">cvm_dataset_years()</a></code>.</li>
 <li>
@@ -301,7 +304,7 @@ varchar
 <p>All data originates from the official CVM Open Data Portal (<a href="https://dados.cvm.gov.br/" class="external-link uri">https://dados.cvm.gov.br/</a>). The package reaches it through one of two backends, selectable via <code><a href="reference/cvm_source_set.html">cvm_source_set()</a></code> or the <code>source</code> argument of <code><a href="reference/cvm_fetch.html">cvm_fetch()</a></code>:</p>
 <ul>
 <li>
-<code>"mirror"</code> (<strong>the default</strong> since v0.1.0) — Parquet snapshots of the CVM files published in this repository’s GitHub Releases (<code>mirror-&lt;group&gt;-&lt;dataset&gt;-latest</code>) and queried via DuckDB with year-partition filter pushdown. The mirror is produced and refreshed weekly by the ETL under <code>inst/etl/</code>, maintained by the package author, not by the CVM. It is typically ~30× faster than the portal; its staleness is bounded by the weekly refresh. The mirror omits a year when the CVM publishes that year’s CSV with no data rows. Every weekly run also keeps a dated snapshot (<code>mirror-&lt;group&gt;-&lt;dataset&gt;-snapshot-&lt;YYYY-MM-DD&gt;</code>), so <code>cvm_release_set("2026-11-01")</code> pins a session to the mirror as it was on that day; the default <code>"latest"</code> follows the weekly refresh.</li>
+<code>"mirror"</code> (<strong>the default</strong>) — Parquet snapshots of the CVM files published in this repository’s GitHub Releases (<code>mirror-&lt;group&gt;-&lt;dataset&gt;-latest</code>) and queried via DuckDB with year-partition filter pushdown. The mirror is produced and refreshed weekly by the ETL under <code>inst/etl/</code>, maintained by the package author, not by the CVM. It is typically ~30× faster than the portal; its staleness is bounded by the weekly refresh. The mirror omits a year when the CVM publishes that year’s CSV with no data rows. Every weekly run also keeps a dated snapshot (<code>mirror-&lt;group&gt;-&lt;dataset&gt;-snapshot-&lt;YYYY-MM-DD&gt;</code>), so <code>cvm_release_set("2026-11-01")</code> pins a session to the mirror as it was on that day; the default <code>"latest"</code> follows the weekly refresh.</li>
 <li>
 <code>"cvm"</code> — HTTP directly to the CVM Open Data Portal. Opt in when byte-level freshness against the regulator is required, or when you prefer not to depend on a third-party mirror.</li>
 </ul>
@@ -311,7 +314,7 @@ varchar
 <div class="section level3">
 <h3 id="citing-the-data">Citing the data<a class="anchor" aria-label="anchor" href="#citing-the-data"></a>
 </h3>
-<p>The mirror is deposited on Zenodo in editions with a DOI (the plan is four a year), so that a study can cite the exact data it used and the data outlives the GitHub releases. Cite the edition you used; the DOI <a href="https://doi.org/10.5281/zenodo.24260440" class="external-link">10.5281/zenodo.24260440</a> always resolves to the latest one. The first edition is of 2026-11-15 (<a href="https://doi.org/10.5281/zenodo.24260441" class="external-link">10.5281/zenodo.24260441</a>). <code>citation("cvmdata")</code> gives both the package and the data.</p>
+<p>The mirror is deposited on Zenodo in editions with a DOI, so that a study can cite the exact data it used and the data outlives the GitHub releases. Cite the edition you used; the DOI <a href="https://doi.org/10.5281/zenodo.24260440" class="external-link">10.5281/zenodo.24260440</a> always resolves to the latest one. The first edition is of 2026-11-15 (<a href="https://doi.org/10.5281/zenodo.24260441" class="external-link">10.5281/zenodo.24260441</a>). <code>citation("cvmdata")</code> gives both the package and the data.</p>
 </div>
 </div>
 <div class="section level2">
@@ -336,7 +339,6 @@ varchar
 <p>MIT © Sidney Bissoli.</p>
 </div>
 </div>
-
   </main><aside class="col-md-3"><div class="links">
 <h2 data-toc-skip>Links</h2>
 <ul class="list-unstyled">
