@@ -1,9 +1,6 @@
 
 <!-- README.md is generated from README.Rmd. Please edit that file. -->
 
-**English** \|
-[Português](https://github.com/SidneyBissoli/cvmdata/blob/main/README.pt-BR.md)
-
 # cvmdata
 
 <!-- badges: start -->
@@ -16,16 +13,18 @@ coverage](https://codecov.io/gh/SidneyBissoli/cvmdata/graph/badge.svg)](https://
 [![pkgdown](https://github.com/SidneyBissoli/cvmdata/actions/workflows/pkgdown.yaml/badge.svg)](https://github.com/SidneyBissoli/cvmdata/actions/workflows/pkgdown.yaml)
 <!-- badges: end -->
 
+🇧🇷 [Leia em
+Português](https://github.com/SidneyBissoli/cvmdata/blob/main/README.pt-BR.md)
+
 `cvmdata` provides a tidy API to the open data published by the
 Brazilian Securities and Exchange Commission (CVM — Comissão de Valores
 Mobiliários) on listed companies. It reads nine datasets and 104 tables
-through one function: the company register (`cad`), annual and
-quarterly financial statements (`dfp`, `itr`), the reference form
-(`fre`), the registration form (`fca`, which links B3 tickers to
-companies), the corporate governance code report (`cgvn`), insider
-trading positions (`vlmo`), share buyback programmes
-(`recompra_acoes`) and the index of periodic and occasional filings
-(`ipe`).
+through one function: the company register (`cad`), annual and quarterly
+financial statements (`dfp`, `itr`), the reference form (`fre`), the
+registration form (`fca`, which links B3 tickers to companies), the
+corporate governance code report (`cgvn`), insider trading positions
+(`vlmo`), share buyback programmes (`recompra_acoes`) and the index of
+periodic and occasional filings (`ipe`).
 
 The package preserves table names, column names, categorical values and
 free text in Portuguese exactly as CVM publishes them. Function names,
@@ -43,6 +42,10 @@ CVM publishes these datasets under the Open Database License (ODbL) and
 the mirror is redistributed under the same licence; see [Data provenance
 and licence](#data-provenance-and-licence) below.
 
+> **Independent project.** `cvmdata` is not affiliated with or endorsed
+> by the CVM. The data is the CVM’s, read from its Open Data Portal or
+> from the package’s mirror of it.
+
 ## Why cvmdata
 
 CVM publishes filings as yearly ZIPs of CSVs with mixed encodings,
@@ -56,7 +59,7 @@ ships the official dictionary as an embedded snapshot, so column types
 are picked up automatically.
 
 Two R packages on CRAN, both by Marcelo Perlin and colleagues, read the
-same portal (checked on CRAN on 2026-11-15):
+same portal:
 
 - [`GetDFPData2`](https://cran.r-project.org/package=GetDFPData2)
   (0.6.5) reads the annual statements (DFP), the company register and
@@ -72,11 +75,11 @@ years, those packages serve you well.
 keeps the current filing when a company resubmits (and returns every
 replaced version with `cvm_versions()`), gives the original and the
 restated figures of a fiscal year side by side (`reading`), applies the
-currency scale, keeps identifiers as text, checks every file against
-the CVM dictionary, and selects companies by CNPJ or B3 ticker and
-periods by year or by a window of reference dates, across the nine
-datasets. The dictionary and the code lists ship with the package, and
-the default source is a dated, checksummed mirror.
+currency scale, keeps identifiers as text, checks every file against the
+CVM dictionary, and selects companies by CNPJ or B3 ticker and periods
+by year or by a window of reference dates, across the nine datasets. The
+dictionary and the code lists ship with the package, and the default
+source is a dated, checksummed mirror.
 
 ## Installation
 
@@ -114,7 +117,7 @@ tbl <- knitr::kable(
 cat('<div align="center">', tbl, '</div>', sep = "\n")
 ```
 
-<div data-align="center">
+<div align="center">
 
 <table>
 
@@ -408,8 +411,7 @@ Reference and articles at <https://sidneybissoli.github.io/cvmdata/>.
 The exported API is grouped into five families:
 
 - **Fetcher** — `cvm_fetch()` is the single function for every dataset
-  and table; the groups still on the roadmap (funds, agents, offerings,
-  events) will extend it through their schemas. `cvm_versions()` returns
+  and table of the listed-companies group. `cvm_versions()` returns
   every known version of a filing.
 - **Discovery** — `cvm_groups()`, `cvm_datasets()`, `cvm_tables()`,
   `cvm_dictionary()`, `cvm_codelist()`, `cvm_dataset_years()`.
@@ -431,8 +433,8 @@ All data originates from the official CVM Open Data Portal
 backends, selectable via `cvm_source_set()` or the `source` argument of
 `cvm_fetch()`:
 
-- `"mirror"` (**the default** since v0.1.0) — Parquet snapshots of the
-  CVM files published in this repository’s GitHub Releases
+- `"mirror"` (**the default**) — Parquet snapshots of the CVM files
+  published in this repository’s GitHub Releases
   (`mirror-<group>-<dataset>-latest`) and queried via DuckDB with
   year-partition filter pushdown. The mirror is produced and refreshed
   weekly by the ETL under `inst/etl/`, maintained by the package author,
@@ -463,21 +465,21 @@ what the licence asks of you when you redistribute the data, are in
 [`DATA-LICENSE.md`](DATA-LICENSE.md). The package **code** is MIT
 licensed.
 
-The mirror holds data about companies, not about people; the tables
-that describe people are read straight from the CVM. What the mirror
-leaves out, who answers for it and how a person mentioned in a text can
-ask for the name to be removed are in the privacy notice,
+The mirror holds data about companies, not about people; the tables that
+describe people are read straight from the CVM. What the mirror leaves
+out, who answers for it and how a person mentioned in a text can ask for
+the name to be removed are in the privacy notice,
 [`PRIVACY.md`](PRIVACY.md) ([em português](PRIVACY.pt-BR.md)).
 
 ### Citing the data
 
-The mirror is deposited on Zenodo in editions with a DOI (the plan is
-four a year), so that a study can cite the exact data it used and the data
-outlives the GitHub releases. Cite the edition you used; the DOI
-[10.5281/zenodo.24260440](https://doi.org/10.5281/zenodo.24260440) always resolves to the latest
-one. The first edition is of 2026-11-15
-([10.5281/zenodo.24260441](https://doi.org/10.5281/zenodo.24260441)). `citation("cvmdata")` gives both
-the package and the data.
+The mirror is deposited on Zenodo in editions with a DOI, so that a
+study can cite the exact data it used and the data outlives the GitHub
+releases. Cite the edition you used; the DOI
+[10.5281/zenodo.24260440](https://doi.org/10.5281/zenodo.24260440)
+always resolves to the latest one. The first edition is of 2026-11-15
+([10.5281/zenodo.24260441](https://doi.org/10.5281/zenodo.24260441)).
+`citation("cvmdata")` gives both the package and the data.
 
 ## Related work
 

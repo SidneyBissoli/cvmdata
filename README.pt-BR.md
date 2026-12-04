@@ -6,8 +6,6 @@ output: github_document
 
 
 
-[English](https://github.com/SidneyBissoli/cvmdata/blob/main/README.md) | **Português**
-
 # cvmdata
 
 <!-- badges: start -->
@@ -16,6 +14,8 @@ output: github_document
 [![Codecov test coverage](https://codecov.io/gh/SidneyBissoli/cvmdata/graph/badge.svg)](https://app.codecov.io/gh/SidneyBissoli/cvmdata)
 [![pkgdown](https://github.com/SidneyBissoli/cvmdata/actions/workflows/pkgdown.yaml/badge.svg)](https://github.com/SidneyBissoli/cvmdata/actions/workflows/pkgdown.yaml)
 <!-- badges: end -->
+
+🇺🇸 [Read in English](https://github.com/SidneyBissoli/cvmdata/blob/main/README.md)
 
 API tidy para os dados abertos da CVM sobre companhias abertas. Lê nove
 conjuntos e 104 tabelas por uma única função: o cadastro (`cad`), as
@@ -42,6 +42,9 @@ sob a licença Open Database License (ODbL) e o espelho é redistribuído
 sob a mesma licença; veja [Proveniência e licença dos
 dados](#proveniência-e-licença-dos-dados) abaixo.
 
+> **Projeto independente.** O `cvmdata` não tem vínculo com a CVM nem é endossado por
+> ela. Os dados são da CVM, lidos do Portal de Dados Abertos ou do espelho do pacote.
+
 ## Por que cvmdata
 
 A CVM publica os formulários em ZIPs anuais de CSVs com codificação
@@ -55,7 +58,7 @@ embarca o dicionário oficial como snapshot, então os tipos de coluna
 vêm prontos.
 
 Dois pacotes de R no CRAN, ambos de Marcelo Perlin e colegas, leem o
-mesmo portal (conferido no CRAN em 15/11/2026):
+mesmo portal:
 
 - [`GetDFPData2`](https://cran.r-project.org/package=GetDFPData2)
   (0.6.5) lê as demonstrações anuais (DFP), o cadastro das companhias e
@@ -97,7 +100,9 @@ embarcados):
 library(cvmdata)
 
 cvm_datasets()
-#> [1] "cad"  "cgvn" "dfp"  "fca"  "fre"  "ipe"  "itr"  "vlmo"
+#> [1] "cad"            "cgvn"           "dfp"            "fca"           
+#> [5] "fre"            "ipe"            "itr"            "recompra_acoes"
+#> [9] "vlmo"
 ```
 
 O dicionário embarcado expõe os tipos e descrições que a CVM publica
@@ -140,7 +145,7 @@ cat('<div align="center">', tbl, '</div>', sep = "\n")
    <td style="text-align:left;"> cnpj_cia </td>
    <td style="text-align:left;"> CNPJ da companhia </td>
    <td style="text-align:left;"> varchar </td>
-   <td style="text-align:right;"> 20 </td>
+   <td style="text-align:right;"> 18 </td>
   </tr>
   <tr>
    <td style="text-align:left;"> denom_cia </td>
@@ -241,8 +246,7 @@ Referência e artigos em
 agrupada em cinco famílias:
 
 - **Fetcher** — `cvm_fetch()` é a função única para qualquer dataset
-  e tabela; os grupos ainda no roadmap (fundos, agentes, ofertas,
-  eventos) vão estendê-la pelos seus schemas. `cvm_versions()` devolve
+  e tabela do grupo de companhias abertas. `cvm_versions()` devolve
   todas as versões conhecidas de um documento.
 - **Discovery** — `cvm_groups()`, `cvm_datasets()`, `cvm_tables()`,
   `cvm_dictionary()`, `cvm_codelist()`, `cvm_dataset_years()`.
@@ -261,7 +265,7 @@ Todos os dados têm origem no Portal de Dados Abertos da CVM
 backends, selecionáveis via `cvm_source_set()` ou pelo argumento
 `source` de `cvm_fetch()`:
 
-- `"mirror"` (**o padrão** desde a v0.1.0) — snapshots em Parquet dos
+- `"mirror"` (**o padrão**) — snapshots em Parquet dos
   arquivos da CVM publicados nos GitHub Releases deste repositório
   (`mirror-<group>-<dataset>-latest`) e consultados via DuckDB com
   filter pushdown por ano. O espelho é produzido e atualizado toda
@@ -301,8 +305,7 @@ pedir que o nome saia estão no aviso de privacidade,
 
 ### Como citar os dados
 
-O espelho é depositado no Zenodo em edições com DOI (o plano é quatro
-por ano), para que um estudo possa citar exatamente o dado que usou e
+O espelho é depositado no Zenodo em edições com DOI, para que um estudo possa citar exatamente o dado que usou e
 para que o dado sobreviva às releases do GitHub. Cite a edição que você
 usou; o DOI [10.5281/zenodo.24260440](https://doi.org/10.5281/zenodo.24260440) aponta sempre para a
 mais recente. A primeira edição é de 15/11/2026
