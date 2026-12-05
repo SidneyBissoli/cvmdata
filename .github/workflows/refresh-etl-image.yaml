@@ -1,15 +1,21 @@
 name: Refresh ETL image
 
-# Once a month, proposes a newer CRAN snapshot for the ETL image: a pull
-# request that moves P3M_DATE in etl-image/Dockerfile to the day
-# before the run. The base image is bumped by Dependabot (docker ecosystem,
+# Once a month, proposes a newer CRAN snapshot for the ETL image: a branch
+# that moves P3M_DATE in etl-image/Dockerfile to the day before the run,
+# announced in an issue that carries the link opening its pull request.
+# The base image is bumped by Dependabot (docker ecosystem,
 # .github/dependabot.yml); the gh CLI by hand, with its sha256.
 #
-# A pull request opened with GITHUB_TOKEN does not trigger `pull_request`
-# workflows, so this run dispatches etl-image.yaml on the new branch
-# itself: the image of the proposal is built and smoke-tested (and pushed
-# under its own tag, which no robot uses until the merge). Merging is a
-# person's call; nothing changes for the robots before it.
+# Why an issue and not the pull request itself: the repository does not
+# let GitHub Actions create pull requests (Settings > Actions > General),
+# and that stays off. On 2026-12-04 `gh pr create` failed with "GitHub
+# Actions is not permitted to create or approve pull requests" and left
+# the branch behind. A person opens the pull request from the link.
+#
+# This run dispatches etl-image.yaml on the new branch itself: the image
+# of the proposal is built and smoke-tested (and pushed under its own
+# tag, which no robot uses until the merge). Merging is a person's call;
+# nothing changes for the robots before it.
 
 on:
   schedule:
@@ -17,9 +23,9 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write       # push the branch
-  pull-requests: write  # open the pull request
-  actions: write        # dispatch etl-image.yaml on the branch
+  contents: write  # push the branch
+  issues: write    # announce the proposal
+  actions: write   # dispatch etl-image.yaml on the branch
 
 jobs:
   refresh:
@@ -49,8 +55,8 @@ jobs:
             exit 0
           fi
           branch="etl-image/p3m-$new"
-          if gh pr list --head "$branch" --state open --json number --jq '.[0].number' | grep -q .; then
-            echo "pull request for $branch already open"
+          if git ls-remote --exit-code --heads origin "$branch" > /dev/null; then
+            echo "branch $branch already proposed"
             exit 0
           fi
           sed -i "s/^ARG P3M_DATE=.*/ARG P3M_DATE=$new/" "$FILE"
@@ -59,7 +65,8 @@ jobs:
           git switch -c "$branch"
           git commit -am "ci(etl-image): CRAN snapshot $new (was $old)"
           git push origin "$branch"
-          gh pr create --base main --head "$branch" \
-            --title "ci(etl-image): CRAN snapshot $new" \
-            --body "Moves the dated P3M snapshot of the ETL image from $old to $new. The image of this branch is built and smoke-tested by the ETL image run dispatched on it (see the Actions tab). After the merge, the next robot run resolves the new image by digest."
           gh workflow run etl-image.yaml --ref "$branch"
+          compare="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/compare/main...$branch?expand=1"
+          gh issue create \
+            --title "ETL image: CRAN snapshot $new ready to propose" \
+            --body "Branch $branch moves the dated P3M snapshot of the ETL image from $old to $new. Its image is built and smoke-tested by the ETL image run dispatched on it (see the Actions tab). Open the pull request here: $compare. After the merge, the next robot run resolves the new image by digest. Close this issue when the pull request is merged or the branch is dropped."
