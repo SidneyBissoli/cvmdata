@@ -26,7 +26,7 @@ LABEL org.opencontainers.image.source="https://github.com/SidneyBissoli/cvmdata"
       org.opencontainers.image.licenses="MIT"
 
 # Dated snapshot of CRAN, Linux binaries for this Ubuntu release.
-ARG P3M_DATE=2026-11-17
+ARG P3M_DATE=2026-12-04
 ARG GH_VERSION=2.103.3
 ARG GH_SHA256=4c806978ffce1cec70853302a56d70ac6da4f19bae7adca4e1a8ab00633dd91d
 
