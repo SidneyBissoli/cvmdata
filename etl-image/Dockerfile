@@ -19,7 +19,7 @@
 # The image tag is a hash of these inputs plus the dependency fields of
 # DESCRIPTION (see etl-image.yaml): a change in any of them is a new image.
 
-FROM docker.io/rocker/r-ver:4.6.2@sha256:b344cf44c8cfb787d9e091cb88a9694fbc771e7600edaa7b545030babfc05bf3
+FROM docker.io/rocker/r-ver:4.6.2@sha256:bb60d7b0725fd528a847fc8d5193c8c6c215e7b453cd6d5440627d6ee21984a4
 
 LABEL org.opencontainers.image.source="https://github.com/SidneyBissoli/cvmdata" \
       org.opencontainers.image.description="Runtime of the cvmdata ETL robots" \
